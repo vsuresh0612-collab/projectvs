@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESP32 LED Control</title>
+    <style>
+        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; background: #f4f4f9; }
+        button { padding: 15px 30px; font-size: 1.2rem; cursor: pointer; border: none; border-radius: 8px; background: #007bff; color: white; transition: 0.3s; }
+        button:active { transform: scale(0.98); }
+        .status { margin-top: 20px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <h1>ESP32 Control Panel</h1>
+    <button id="ledBtn">Loading...</button>
+    <div class="status">Current Status: <span id="statusText">Unknown</span></div>
+
+    <script type="module">
+        // Import Firebase functions
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        // Your config
+        const firebaseConfig = {
+            apiKey: "AIzaSyASQmCJ9LVUDPq0iEstV6Eqx39s0-OKYEk",
+            authDomain: "projectvsb1.firebaseapp.com",
+            databaseURL: "https://projectvsb1-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "projectvsb1",
+            storageBucket: "projectvsb1.firebasestorage.app",
+            messagingSenderId: "781118089971",
+            appId: "1:781118089971:web:b06e72c4f5aa53302c6586"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const ledRef = ref(db, 'ledStatus');
+
+        const btn = document.getElementById('ledBtn');
+        const statusText = document.getElementById('statusText');
+        let currentVal = 0;
+
+        // Listen for changes in the database (Syncs UI with ESP32)
+        onValue(ledRef, (snapshot) => {
+            currentVal = snapshot.val();
+            statusText.innerText = currentVal === 1 ? "ON" : "OFF";
+            btn.innerText = currentVal === 1 ? "Turn LED OFF" : "Turn LED ON";
+            btn.style.background = currentVal === 1 ? "#dc3545" : "#28a745";
+        });
+
+        // Toggle logic
+        btn.onclick = () => {
+            const newVal = currentVal === 1 ? 0 : 1;
+            set(ledRef, newVal);
+        };
+    </script>
+</body>
+</html>
